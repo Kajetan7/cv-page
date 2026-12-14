@@ -1,0 +1,25 @@
+name: Copilot Setup Steps
+
+# Prepares the environment for Copilot cloud agent sessions (Actions environment).
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install MkDocs (same packages as the Dockerfile)
+        run: pip install mkdocs mkdocs-dracula-theme
+      - name: Smoke build
+        run: mkdocs build
