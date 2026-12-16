@@ -9,10 +9,14 @@ on:
   issue_comment:
     types: [created]
   pull_request:
-    types: [review_requested]
+    types: [review_requested, ready_for_review]
+  # A Copilot cloud agent session finished (the executor is done with this round).
+  workflow_run:
+    workflows: ["Copilot cloud agent"]
+    types: [completed]
 
 concurrency:
-  group: agent-hub-${{ github.event.issue.number || github.event.pull_request.number }}
+  group: agent-hub-${{ github.event.issue.number || github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 permissions: {}
@@ -33,6 +37,7 @@ jobs:
       skip: ${{ steps.review.outputs.skip }}
       round: ${{ steps.review.outputs.round }}
       base: ${{ steps.review.outputs.base }}
+      sha: ${{ steps.review.outputs.sha }}
     env:
       GH_TOKEN: ${{ github.token }}
       AGENT_PAT: ${{ secrets.AGENT_PAT }}
@@ -199,4 +204,4 @@ jobs:
 
       - name: Publish review
         if: needs.route.outputs.action == 'review'
-        run: python3 .github/agent-hub/orchestrator.py review-publish "${{ needs.route.outputs.number }}" /tmp/agent-hub/response.md "${{ needs.route.outputs.round }}" /tmp/agent-hub/usage.json
+        run: python3 .github/agent-hub/orchestrator.py review-publish "${{ needs.route.outputs.number }}" /tmp/agent-hub/response.md "${{ needs.route.outputs.round }}" /tmp/agent-hub/usage.json "${{ needs.route.outputs.sha }}"
