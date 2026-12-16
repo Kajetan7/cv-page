@@ -15,6 +15,7 @@ Subcommands (all read GITHUB_REPOSITORY and the JSON config next to this file):
   track         N STATUS    set status label and project fields for issue N
   sync-labels               create or update labels from labels.json
   role-config   ROLE        write model settings of an agent role to GITHUB_OUTPUT
+  extract-response JSONL OUT  write the agent's final raw Markdown answer from CLI JSONL output
 
 Tokens: GH_TOKEN (workflow token) for normal calls, AGENT_PAT for actions that Copilot must see
 as the owner (assignment, @copilot comments), PROJECT_PAT for the user-owned GitHub Project.
@@ -739,6 +740,21 @@ def cmd_review_prompt(args: list[str]) -> int:
     return 0
 
 
+def mark_ready(number: int) -> None:
+    pr = gh("GET", f"/repos/{repo()}/pulls/{number}")
+    if not pr.get("draft"):
+        return
+    query = """mutation($id:ID!){markPullRequestReadyForReview(input:{pullRequestId:$id}){pullRequest{isDraft}}}"""
+    for token in (os.environ.get("GH_TOKEN", ""), os.environ.get("AGENT_PAT", "")):
+        if not token:
+            continue
+        try:
+            graphql(query, token, id=pr["node_id"])
+            return
+        except GitHubError as exc:
+            print(f"::warning::Could not mark PR #{number} ready with this token: {exc}")
+
+
 def cmd_review_publish(args: list[str]) -> int:
     number, response_path, round_no = int(args[0]), Path(args[1]), int(args[2])
     usage = args[3] if len(args) > 3 else None
@@ -785,7 +801,7 @@ def cmd_review_publish(args: list[str]) -> int:
         "**Next:** review and merge, comment `@copilot <request>` for more changes, or `/review` for "
         "another automated pass.",
     ]))
-    subprocess.run(["gh", "pr", "ready", str(number), "-R", repo()], capture_output=True)
+    mark_ready(number)
     for target in [number, *issues]:
         set_status(target, "in-review", cfg)
     summary(f"Review finished on PR #{number}: {decision} ({total} AI credits total)")
@@ -793,6 +809,37 @@ def cmd_review_publish(args: list[str]) -> int:
 
 
 # --------------------------------------------------------------------------- labels
+
+def final_answer(events: list[dict]) -> str:
+    """Pick the main agent's final answer from Copilot CLI `--output-format json` events.
+
+    Text mode renders Markdown for the terminal on some runners (fences and headings are lost),
+    so the raw `assistant.message` content is the only stable machine interface.
+    """
+    messages = [e["data"]["content"] for e in events
+                if e.get("type") == "assistant.message"
+                and (e.get("data") or {}).get("content", "").strip()
+                and not e["data"].get("parentToolCallId")]
+    for text in reversed(messages):
+        if "```agent-" in text:
+            return text
+    return messages[-1] if messages else ""
+
+
+def cmd_extract_response(args: list[str]) -> int:
+    src, out = Path(args[0]), Path(args[1])
+    events = []
+    if src.exists():
+        for line in src.read_text(encoding="utf-8").splitlines():
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    answer = final_answer(events)
+    out.write_text(answer, encoding="utf-8")
+    print(f"extracted {len(answer)} characters from {len(events)} events")
+    return 0
+
 
 def cmd_role_config(args: list[str]) -> int:
     role = load_config()["models"][args[0]]
@@ -825,6 +872,7 @@ COMMANDS = {
     "track": cmd_track,
     "sync-labels": cmd_sync_labels,
     "role-config": cmd_role_config,
+    "extract-response": cmd_extract_response,
 }
 
 
