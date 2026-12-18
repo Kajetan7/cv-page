@@ -25,6 +25,18 @@
   </div>
 </div>
 
+<div class="edu-entry">
+  <div class="edu-logo">
+    <img src="/assets/aws-certified-cloud-practitioner.png" alt="AWS Certified Cloud Practitioner Badge" style="width:60px;" />
+  </div>
+  <div class="edu-desc">
+    <strong>AWS Certified Cloud Practitioner</strong><br>
+    Amazon Web Services (AWS)<br>
+    <!-- TODO: Add the issue date and expiration date. -->
+    <!-- TODO: Add the credential ID and verification URL. -->
+  </div>
+</div>
+
 # Courses
 
 <div class="edu-entry">

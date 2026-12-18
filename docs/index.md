@@ -9,6 +9,7 @@
     <span style="font-size:2em;letter-spacing:1px;font-weight:700;">KAJETAN MROSKE</span>
     <img src="assets/az-104.png" alt="AZ-104 Badge" style="height:2.6em;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,0.10);border-radius:0.4em;" />
     <img src="assets/az-900.png" alt="AZ-900 Badge" style="height:2.6em;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,0.10);border-radius:0.4em;" />
+    <img src="assets/aws-certified-cloud-practitioner.png" alt="AWS Certified Cloud Practitioner Badge" style="height:2.6em;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,0.10);border-radius:0.4em;" />
   </span>
   <span style="font-size:0.65em;font-weight:600;color:#6ad1e3;display:block;text-align:center;margin-top:0.2em;">
     Azure DevOps | Cloud Engineer | Platform Engineer
@@ -23,6 +24,7 @@
       <span style="display:flex;gap:0.5em;align-items:center;">
         <img src="assets/az-104.png" alt="AZ-104 Badge" style="height:2.6em;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,0.10);border-radius:0.4em;" />
         <img src="assets/az-900.png" alt="AZ-900 Badge" style="height:2.6em;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,0.10);border-radius:0.4em;" />
+        <img src="assets/aws-certified-cloud-practitioner.png" alt="AWS Certified Cloud Practitioner Badge" style="height:2.6em;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,0.10);border-radius:0.4em;" />
       </span>
     </div>
     <div class="subtitle-role" style="font-size:1.3em;font-weight:600;color:#6ad1e3;margin-top:0.5em;">Azure DevOps | Cloud Engineer | Platform Engineer</div>
